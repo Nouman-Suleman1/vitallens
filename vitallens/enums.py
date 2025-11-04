@@ -21,10 +21,30 @@
 from enum import IntEnum
 
 class Method(IntEnum):
-  VITALLENS = 1
-  G = 2
-  CHROM = 3
-  POS = 4
+  VITALLENS = 1           # Automatic model selection
+  VITALLENS_1_0 = 2       # Force VitalLens 1.0
+  VITALLENS_2_0 = 3       # Force VitalLens 2.0
+  G = 4
+  CHROM = 5
+  POS = 6
+
+METHOD_TO_NAME = {
+  Method.VITALLENS: 'vitallens',
+  Method.VITALLENS_1_0: 'vitallens-1.0',
+  Method.VITALLENS_2_0: 'vitallens-2.0',
+  Method.G: 'g',
+  Method.CHROM: 'chrom',
+  Method.POS: 'pos'
+}
+
+NAME_TO_METHOD = {
+  'vitallens': Method.VITALLENS,
+  'vitallens-1.0': Method.VITALLENS_1_0,
+  'vitallens-2.0': Method.VITALLENS_2_0,
+  'g': Method.G,
+  'chrom': Method.CHROM,
+  'pos': Method.POS
+}
 
 class Mode(IntEnum):
   BATCH = 1
