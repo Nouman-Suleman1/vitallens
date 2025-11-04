@@ -49,7 +49,9 @@ class POSRPPGMethod(SimpleRPPGMethod):
     window_length = self.est_window_length
     if window_length % 2 == 1: window_length += 1
     overlap = self.est_window_overlap
-    rgb_view, _, pad_end = window_view(rgb, window_length, window_length, overlap, pad_mode='constant', const_val=0)
+    rgb_view, _, pad_end = window_view(
+      x=rgb, min_window_size=window_length, max_window_size=window_length,
+      overlap=overlap, pad_mode='constant', const_val=0)
     # Temporal normalization
     c_n = div0(rgb_view, np.nanmean(rgb_view, axis=1, keepdims=True), 0)
     # Projection
@@ -64,7 +66,8 @@ class POSRPPGMethod(SimpleRPPGMethod):
     pos = -1 * pos
     # Return
     return pos
-  def pulse_filter(self, 
+  def pulse_filter(
+      self, 
       sig: np.ndarray,
       fps: float
     ) -> np.ndarray:
