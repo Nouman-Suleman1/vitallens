@@ -21,6 +21,7 @@
 import abc
 import numpy as np
 from prpy.numpy.face import get_roi_from_det
+from prpy.numpy.image import reduce_roi
 from prpy.numpy.signal import interpolate_cubic_spline
 from typing import Union, Tuple
 
@@ -72,15 +73,14 @@ class SimpleRPPGMethod(RPPGMethod):
     # Parse the inputs
     frames_ds, fps, inputs_shape, ds_factor = parse_video_inputs(
       video=frames, fps=fps, target_size=None, roi=u_roi,
-      target_fps=override_fps_target if override_fps_target is not None else self.fps_target)
+      target_fps=override_fps_target if override_fps_target is not None else self.fps_target)   
     assert inputs_shape[0] == faces.shape[0], "Need same number of frames as face detections"
     faces_ds = faces[0::ds_factor]
     assert frames_ds.shape[0] == faces_ds.shape[0], "Need same number of frames as face detections"
     fps_ds = fps*1.0/ds_factor
-    n_ds = frames_ds.shape[0]
     # Extract rgb signal (n_frames_ds, 3)
-    roi_ds = np.asarray([get_roi_from_det(f, roi_method=self.roi_method) for f in faces_ds]) # roi for each frame (n, 4)
-    rgb_ds = np.asarray([np.mean(frames_ds[i, roi_ds[i,1]:roi_ds[i,3], roi_ds[i,0]:roi_ds[i,2]], axis=(0,1)) for i in range(n_ds)])
+    roi_ds = np.asarray([get_roi_from_det(f, roi_method=self.roi_method) for f in faces_ds], dtype=np.int64) # roi for each frame (n, 4)
+    rgb_ds = reduce_roi(video=frames_ds, roi=roi_ds)
     # Perform rppg algorithm step (n_frames_ds,)
     sig_ds = self.algorithm(rgb_ds, fps_ds)
     # Interpolate to original sampling rate (n_frames,)
